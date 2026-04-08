@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Nistha 💖</title>
+
+<style>
+:root{
+  --primary:#ff4d6d;
+  --secondary:#c9184a;
+  --glass:rgba(255,255,255,0.9);
+}
+
+/* BACKGROUND */
+body{
+  margin:0;
+  height:100vh;
+  font-family:'Segoe UI',sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+
+  background: linear-gradient(270deg,#ff4d6d,#ffb703,#00c6ff,#7b2ff7,#ff4d6d);
+  background-size:1000% 1000%;
+  animation:gradientMove 12s ease infinite;
+}
+@keyframes gradientMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* GLOW */
+.bg-blur{
+  position:fixed;
+  width:600px;
+  height:600px;
+  background:radial-gradient(circle,rgba(255,255,255,0.3),transparent);
+  filter:blur(120px);
+  animation:moveGlow 10s infinite alternate;
+}
+@keyframes moveGlow{
+  0%{transform:translate(-20%,-20%)}
+  100%{transform:translate(50%,50%)}
+}
+
+/* LOCK */
+#lock{
+  position:fixed;
+  inset:0;
+  background:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+}
+.box{
+  padding:40px;
+  border-radius:25px;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.2);
+}
+input{
+  padding:12px;
+  border-radius:10px;
+  border:2px solid var(--primary);
+  text-align:center;
+}
+button{
+  margin-top:10px;
+  padding:12px 25px;
+  border:none;
+  border-radius:25px;
+  background:var(--primary);
+  color:white;
+}
+
+/* SLIDES */
+.container{
+  width:90%;
+  max-width:420px;
+  height:540px;
+  position:relative;
+}
+.slide{
+  position:absolute;
+  inset:0;
+  background:var(--glass);
+  border-radius:30px;
+  padding:25px;
+  display:none;
+  text-align:center;
+}
+.slide.active{display:block;}
+h1{color:var(--secondary);}
+
+/* AVATAR */
+#avatar{
+  width:170px;
+  height:170px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#ff4d6d,#ffb703);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:80px;
+  color:white;
+  margin:20px auto;
+  animation:beat 1.5s infinite;
+}
+@keyframes beat{
+  50%{transform:scale(1.1)}
+}
+
+/* CAMERA */
+#camera{
+  width:100%;
+  border-radius:15px;
+  display:none;
+  transform:scaleX(-1);
+}
+
+/* GAME */
+#board{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:10px;
+}
+.cell{
+  background:white;
+  height:70px;
+  font-size:30px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  border-radius:10px;
+}
+
+/* PARTICLES */
+.particle{
+  position:absolute;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-blur"></div>
+
+<!-- LOCK -->
+<div id="lock">
+  <div class="box">
+    <h2>✨ Secret Surprise ✨</h2>
+    <input id="pass" placeholder="ENTER CODE">
+    <br>
+    <button onclick="unlock()">Unlock</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+<div class="slide" id="s1">
+  <h1 id="t1"></h1>
+  <p>This is for you 💖</p>
+</div>
+
+<div class="slide" id="s2">
+  <h1>Wish 🌸</h1>
+  <p>Stay happy and keep smiling.</p>
+</div>
+
+<div class="slide" id="s3">
+  <h1>Happy Birthday 🎂</h1>
+  <div id="avatar">N</div>
+</div>
+
+<div class="slide" id="s4">
+  <h1>Mirror 📷</h1>
+  <video id="camera" autoplay playsinline></video>
+  <button onclick="startCamera()">Open Camera</button>
+</div>
+
+<div class="slide" id="s5">
+  <h1>Game 🎮</h1>
+
+  <div id="board">
+    <div class="cell" onclick="playerMove(0,this)"></div>
+    <div class="cell" onclick="playerMove(1,this)"></div>
+    <div class="cell" onclick="playerMove(2,this)"></div>
+    <div class="cell" onclick="playerMove(3,this)"></div>
+    <div class="cell" onclick="playerMove(4,this)"></div>
+    <div class="cell" onclick="playerMove(5,this)"></div>
+    <div class="cell" onclick="playerMove(6,this)"></div>
+    <div class="cell" onclick="playerMove(7,this)"></div>
+    <div class="cell" onclick="playerMove(8,this)"></div>
+  </div>
+
+  <h3 id="status"></h3>
+  <button onclick="resetGame()">Restart</button>
+
+  <h2 id="bdayMsg" style="display:none;color:#c9184a;">
+    🎉 Happy Birthday 🎉
+  </h2>
+</div>
+
+</div>
+
+<script>
+let current=1, auto, stream;
+
+/* UNLOCK */
+function unlock(){
+  if(pass.value.toUpperCase()=="NPS"){
+    lock.style.display="none";
+    show(1);
+    type("Hi Nistha 💖","t1");
+    auto=setInterval(()=>show(++current),4000);
+  }
+}
+
+function show(n){
+  document.querySelectorAll(".slide").forEach(s=>s.classList.remove("active"));
+  if(n>5){clearInterval(auto);return;}
+  document.getElementById("s"+n).classList.add("active");
+  particles();
+}
+
+/* TYPE */
+function type(text,id){
+  let i=0, el=document.getElementById(id);
+  let t=setInterval(()=>{
+    el.innerHTML+=text[i++];
+    if(i>=text.length) clearInterval(t);
+  },100);
+}
+
+/* PARTICLES */
+function particles(){
+  for(let i=0;i<20;i++){
+    let d=document.createElement("div");
+    d.className="particle";
+    d.innerHTML=["❤️","✨","💖"][Math.floor(Math.random()*3)];
+    d.style.left=Math.random()*100+"vw";
+    d.style.top="100vh";
+    document.body.appendChild(d);
+    d.animate([{transform:"translateY(0)"},{transform:"translateY(-120vh)"}],{duration:3000}).onfinish=()=>d.remove();
+  }
+}
+
+/* CAMERA */
+function startCamera(){
+  navigator.mediaDevices.getUserMedia({ video:true })
+  .then(s=>{
+    stream=s;
+    camera.srcObject=s;
+    camera.style.display="block";
+  })
+  .catch(()=>alert("Allow camera"));
+}
+
+/* GAME MEDIUM BOT */
+let board=["","","","","","","","",""], gameOver=false;
+
+function playerMove(i,cell){
+  if(board[i]||gameOver) return;
+  board[i]="X"; cell.innerHTML="X";
+
+  if(checkWin("X")){status.innerText="You win 😄"; endGame(); return;}
+  if(board.every(c=>c)){status.innerText="Draw"; return;}
+
+  setTimeout(botMove,500);
+}
+
+function botMove(){
+  let move=findMove("O")||findMove("X")||randomMove();
+  board[move]="O";
+  document.getElementsByClassName("cell")[move].innerHTML="O";
+
+  if(checkWin("O")){status.innerText="Bot wins 🤖"; gameOver=true;}
+}
+
+function findMove(p){
+  const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let c of w){
+    let v=c.map(i=>board[i]);
+    if(v.filter(x=>x==p).length==2 && v.includes("")) return c[v.indexOf("")];
+  }
+}
+
+function randomMove(){
+  let e=board.map((v,i)=>!v?i:null).filter(v=>v!==null);
+  return e[Math.floor(Math.random()*e.length)];
+}
+
+function checkWin(p){
+  return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+  .some(w=>w.every(i=>board[i]==p));
+}
+
+function endGame(){
+  gameOver=true;
+  bdayMsg.style.display="block";
+}
+
+function resetGame(){
+  board=["","","","","","","","",""];
+  gameOver=false;
+  status.innerText="";
+  bdayMsg.style.display="none";
+  document.querySelectorAll(".cell").forEach(c=>c.innerHTML="");
+}
+</script>
+
+</body>
+</html>
